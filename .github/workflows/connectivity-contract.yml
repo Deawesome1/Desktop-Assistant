@@ -1,0 +1,23 @@
+name: Connectivity contract
+on:
+  push:
+    branches: [feature/p0-connectivity-core]
+    paths: ['mobile/connectivity/**', '.github/workflows/connectivity-contract.yml']
+permissions:
+  contents: read
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test generic connectivity contracts
+        working-directory: mobile/connectivity
+        shell: bash
+        run: |
+          out=$(mktemp -d)
+          javac -d "$out" src/org/ada/mobile/{ConnectivityState,HostProfile,ConnectionRecovery}.java tests/org/ada/mobile/ConnectivityContractCheck.java
+          java -cp "$out" org.ada.mobile.ConnectivityContractCheck
